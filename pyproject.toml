@@ -1,0 +1,26 @@
+[project]
+name = "comfyui-falcon-perception"
+version = "0.1.0"
+description = "Falcon Perception for ComfyUI: segment every instance that matches a text query. Outputs masks, Impact Pack SEGS, boxes and a preview."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [{ name = "Technology Innovation Institute" }]
+# torch, transformers, numpy and pillow come with ComfyUI itself.
+dependencies = [
+    "einops",
+    "pycocotools>=2.0.7",
+    "huggingface_hub",
+]
+
+[project.urls]
+Repository = "https://github.com/tiiuae/comfyui-falcon-perception"
+Model = "https://huggingface.co/tiiuae/Falcon-Perception"
+"Falcon Perception" = "https://github.com/tiiuae/Falcon-Perception"
+
+# Comfy Registry metadata (used by `comfy node publish`).
+# PublisherId must match the publisher created on https://registry.comfy.org before publishing.
+[tool.comfy]
+PublisherId = "tiiuae"
+DisplayName = "Falcon Perception"
+Icon = ""
