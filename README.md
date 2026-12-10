@@ -64,13 +64,16 @@ To use a copy you already have, put it in `ComfyUI/models/falcon_perception/Falc
 - Masks are binary (no soft alpha edge). For hair-level cut-outs, refine the mask with a matting node such as BiRefNet.
 - No per-instance confidence score: the model decides presence itself and returns nothing when the object is absent.
 
-## Example: text-driven inpainting
+## Example workflows
 
-```
-Load Image ─┬─► Falcon Perception Segment (query: "the dog") ── mask ──► InpaintModelConditioning ──► KSampler ──► VAE Decode ──► Save Image
-            │                ▲
-Falcon Perception Loader ────┘
-```
+Two workflows ship in [`example_workflows/`](example_workflows). In ComfyUI, open them from **Templates**, under the `comfyui-falcon-perception` section, or drag the JSON file onto the canvas. Both start from ComfyUI's bundled `example.png`.
+
+| Workflow | What it does | Extra models |
+|---|---|---|
+| `falcon_perception_segment` | Segments "the pink dress" and shows the preview overlay, the union mask, the boxes JSON and the count. | None |
+| `falcon_perception_inpaint` | Text-driven inpainting: Falcon Perception masks "the pink dress", `GrowMask` widens the mask, and an SD 1.5 checkpoint repaints only that region as a blue dress. | Any SD 1.5 checkpoint. The workflow names `v1-5-pruned-emaonly-fp16.safetensors`; pick yours in Load Checkpoint. |
+
+![Text-driven inpainting: before and after](example_workflows/falcon_perception_inpaint.jpg)
 
 ## Tests
 
