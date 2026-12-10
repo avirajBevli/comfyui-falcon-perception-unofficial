@@ -48,7 +48,7 @@ Image batches are supported: each image is segmented with the same query.
 **Manual:**
 ```bash
 cd ComfyUI/custom_nodes
-git clone https://github.com/tiiuae/comfyui-falcon-perception
+git clone https://github.com/avirajBevli/comfyui-falcon-perception
 pip install -r comfyui-falcon-perception/requirements.txt
 ```
 

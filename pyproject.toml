@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/tiiuae/comfyui-falcon-perception"
+Repository = "https://github.com/avirajBevli/comfyui-falcon-perception"
 Model = "https://huggingface.co/tiiuae/Falcon-Perception"
 "Falcon Perception" = "https://github.com/tiiuae/Falcon-Perception"
 
