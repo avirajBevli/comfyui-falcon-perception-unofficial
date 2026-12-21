@@ -91,6 +91,26 @@ The tests in `tests/test_model_management.py` check that ComfyUI can load and ev
 PYTHONPATH=/path/to/ComfyUI pytest tests
 ```
 
+### End-to-end tests
+
+The scripts in `tests/e2e/` run the real model through a running ComfyUI server's HTTP API. They need a CUDA GPU, the model (downloaded on the first run), and network access for the test images. They use only the Python standard library.
+
+Start ComfyUI with this node pack installed, then run:
+
+```bash
+python tests/e2e/run_e2e.py --url http://127.0.0.1:8188 --impact
+```
+
+This runs 24 segmentation workflows and checks the instance count of each: bf16 and fp32, both revisions, sorting and `max_instances`, an empty result, batches, `keep_model_loaded` off, and five image sizes in one server process. `--impact` also feeds the `segs` output to Impact Pack's `SegsToCombinedMask`, so leave it out if Impact Pack is not installed. The three COCO test images are downloaded to `~/.cache/comfyui-falcon-perception-e2e` and uploaded to ComfyUI's input folder.
+
+To check that Falcon Perception and a diffusion model share the GPU, put an SD 1.5 checkpoint in `ComfyUI/models/checkpoints` and run:
+
+```bash
+python tests/e2e/vram_test.py --url http://127.0.0.1:8188 --ckpt v1-5-pruned-emaonly.safetensors
+```
+
+This runs the text-driven inpaint workflow four times, with `keep_model_loaded` off and on. To test a small GPU, start ComfyUI with `--reserve-vram` so it sees only a few GB free (for example `--reserve-vram 75` on an 80 GB card). Each script exits with the number of failed runs.
+
 ## Publishing to the Comfy Registry
 
 The `[tool.comfy]` section of `pyproject.toml` holds the registry metadata. `PublisherId` must match a publisher created on https://registry.comfy.org. Then run `comfy node publish` from this folder.
