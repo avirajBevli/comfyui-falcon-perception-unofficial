@@ -17,6 +17,7 @@ import numpy as np
 import torch
 
 import comfy.model_management as mm
+import comfy.model_patcher
 import comfy.utils
 import folder_paths
 
@@ -25,6 +26,7 @@ from .fp_utils import (
     build_instances,
     build_segs,
     comfy_image_to_pil,
+    estimate_inference_memory,
     instances_to_json,
     render_preview,
     select_instances,
@@ -49,13 +51,46 @@ MAX_IMAGE_SIDE = 1024
 BATCH_CHUNK = 4
 
 
+class FalconPerception(torch.nn.Module):
+    """Holds the Hugging Face model for ModelPatcher.
+
+    ModelPatcher assigns `model.device`, which is a read-only property on
+    transformers models, so the patcher gets this plain module instead.
+    """
+
+    def __init__(self, hf_model: torch.nn.Module):
+        super().__init__()
+        self.hf_model = hf_model
+        self.device = None  # set by ModelPatcher
+
+
+class FalconPerceptionPatcher(comfy.model_patcher.ModelPatcher):
+    """ModelPatcher that loads and unloads the model as a whole.
+
+    ComfyUI can keep part of a model on the CPU only when its layers come from
+    comfy.ops, which cast weights on the fly. The remote code uses plain torch
+    layers, so a partial load would fail with a device mismatch.
+    """
+
+    def partially_load(self, device_to, extra_memory=0, force_patch_weights=False):
+        return super().partially_load(device_to, 1e32, force_patch_weights=force_patch_weights)
+
+    def partially_unload(self, device_to, memory_to_free=0, force_patch_weights=False):
+        return 0  # nothing freed: ComfyUI then unloads the whole model
+
+
 @dataclass
 class FalconPerceptionHandle:
-    model: torch.nn.Module
+    # ComfyUI only keeps a weak reference to loaded patchers; this one keeps the model alive.
+    patcher: FalconPerceptionPatcher
     repo_id: str
     revision: str
     dtype: torch.dtype
     compile: bool
+
+    @property
+    def model(self) -> torch.nn.Module:
+        return self.patcher.model.hf_model
 
 
 def _local_model_dir(repo_id: str, revision: str) -> str:
@@ -157,9 +192,14 @@ class FalconPerceptionLoader:
         path = _ensure_downloaded(REPO_ID, revision)
         dtype = DTYPES[precision]
         model = AutoModelForCausalLM.from_pretrained(path, trust_remote_code=True)
-        model = model.to(device=mm.get_torch_device(), dtype=dtype).eval()
+        # Stays off the GPU until the Segment node asks ComfyUI to load it.
+        offload_device = mm.unet_offload_device()
+        model = model.to(device=offload_device, dtype=dtype).eval()
         _attach_tokenizer(model, path)
-        return (FalconPerceptionHandle(model, REPO_ID, revision, dtype, compile),)
+        patcher = FalconPerceptionPatcher(
+            FalconPerception(model), load_device=mm.get_torch_device(), offload_device=offload_device,
+        )
+        return (FalconPerceptionHandle(patcher, REPO_ID, revision, dtype, compile),)
 
 
 class FalconPerceptionSegment:
@@ -193,7 +233,7 @@ class FalconPerceptionSegment:
                 }),
                 "keep_model_loaded": ("BOOLEAN", {
                     "default": True,
-                    "tooltip": "Off moves the model to CPU after the run to free VRAM for diffusion models.",
+                    "tooltip": "On keeps the model in VRAM until ComfyUI needs the space for another model. Off frees the VRAM right after the run.",
                 }),
             },
         }
@@ -228,12 +268,13 @@ class FalconPerceptionSegment:
         if not query:
             raise ValueError("Falcon Perception: the query is empty. Describe what to segment, e.g. 'person'.")
 
-        model = fp_model.model
-        device = mm.get_torch_device()
-        if model.device != device:
-            model.to(device)
-
         batch, height, width = image.shape[0], image.shape[1], image.shape[2]
+        # Evicts other models if needed, so the weights and the working memory both fit.
+        mm.load_models_gpu([fp_model.patcher], memory_required=estimate_inference_memory(
+            min(batch, BATCH_CHUNK), height, width, max_image_size, fp_model.dtype.itemsize,
+        ))
+        model = fp_model.model
+
         pils = [comfy_image_to_pil(image[b]) for b in range(batch)]
         pbar = comfy.utils.ProgressBar(batch)
         raw: list[list[dict]] = []
@@ -253,8 +294,8 @@ class FalconPerceptionSegment:
                 pbar.update(len(chunk))
         finally:
             if not keep_model_loaded:
-                model.to(mm.unet_offload_device())
-                mm.soft_empty_cache()
+                others = [m for m in mm.current_loaded_models if m.model is not fp_model.patcher]
+                mm.free_memory(1e30, fp_model.patcher.load_device, keep_loaded=others)
 
         per_image = [
             select_instances(build_instances(dets, width, height), sort_by, max_instances)

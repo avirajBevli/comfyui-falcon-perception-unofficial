@@ -35,6 +35,22 @@ _PALETTE = [
 ]
 
 
+def estimate_inference_memory(batch: int, height: int, width: int, max_image_size: int, dtype_size: int) -> int:
+    """Working memory in bytes (without weights) to segment `batch` images of one size.
+
+    Two parts dominate: the KV cache, allocated up front for the prompt plus the
+    2048 tokens reserved for generation, and the full-resolution feature maps.
+    """
+    scale = max_image_size / max(height, width)
+    if scale > 1:
+        scale = max(1.0, min(scale, 256 / min(height, width)))  # small images are enlarged to 256 px
+    pixels = height * width * scale * scale
+    tokens = pixels / 16**2 + 128 + 2048
+    kv_cache = 28 * 2 * 16 * 128 * tokens  # layers * (key, value) * heads * head_dim
+    features = 256 * pixels * 2
+    return int(batch * (kv_cache + features) * dtype_size)
+
+
 def comfy_image_to_pil(image_hwc: torch.Tensor) -> Image.Image:
     """Convert one ComfyUI image [H, W, C] (0..1) to an RGB PIL image."""
     arr = (image_hwc.detach().cpu().float().clamp(0, 1).numpy() * 255.0).round().astype(np.uint8)

@@ -8,7 +8,7 @@ It replaces the usual two-model chain (Grounding DINO or Florence-2 for boxes, t
 ## Nodes
 
 ### Falcon Perception Loader
-Downloads the model on first use into `ComfyUI/models/falcon_perception/` and loads it on the GPU.
+Downloads the model on first use into `ComfyUI/models/falcon_perception/` and loads it into RAM. It moves to the GPU when a Segment node runs.
 
 | Input | Meaning |
 |---|---|
@@ -28,7 +28,7 @@ The first run after loading takes 30 to 50 seconds while Triton builds the atten
 | `mask_threshold` | Lower grows masks, higher shrinks them. Default 0.5. |
 | `max_image_size` | Long side of the image the model sees (256 to 1024). Masks always come back at the input resolution. |
 | `crop_factor` | Context around each instance in the `segs` output, as in Impact Pack. |
-| `keep_model_loaded` | Turn off to move the model to CPU after the run and free VRAM for a diffusion model. |
+| `keep_model_loaded` | On (default): the model stays in VRAM until ComfyUI needs the space for another model. Off: it leaves VRAM right after the run. |
 
 | Output | Type | Meaning |
 |---|---|---|
@@ -60,6 +60,7 @@ To use a copy you already have, put it in `ComfyUI/models/falcon_perception/Falc
 - NVIDIA GPU with CUDA. The model uses FlexAttention and Triton kernels, so it needs PyTorch 2.5 or newer and a working `triton` (on Windows, install `triton-windows`). Apple Silicon and CPU are not supported by this node yet.
 - transformers 4.50 or newer (ComfyUI's own minimum). The model's Hub tokenizer config targets transformers 5; on 4.x the loader builds the same tokenizer from `tokenizer.json` instead.
 - Tested on ComfyUI at commit `459abce` (December 2026) with PyTorch 2.14.1 (CUDA 13.0), transformers 5.27 and an A100, alongside Impact Pack 9.5.
+- ComfyUI manages the model's VRAM: it unloads other models to make room for Falcon Perception and unloads Falcon Perception when another model needs the space. The model always moves as a whole, so `--lowvram` does not split it between GPU and CPU.
 - Images only. There is no video tracking; on a video batch every frame is segmented independently.
 - Masks are binary (no soft alpha edge). For hair-level cut-outs, refine the mask with a matting node such as BiRefNet.
 - No per-instance confidence score: the model decides presence itself and returns nothing when the object is absent.
@@ -83,6 +84,12 @@ pytest tests
 ```
 
 The unit tests cover mask decoding, sorting, SEGS layout and preview rendering. They need neither ComfyUI nor a GPU.
+
+The tests in `tests/test_model_management.py` check that ComfyUI can load and evict the model. They are skipped unless ComfyUI is on the path and a CUDA GPU is present:
+
+```bash
+PYTHONPATH=/path/to/ComfyUI pytest tests
+```
 
 ## Publishing to the Comfy Registry
 
