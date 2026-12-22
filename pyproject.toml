@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/avirajBevli/comfyui-falcon-perception"
+Repository = "https://github.com/avirajBevli/comfyui-falcon-perception-unofficial"
 Model = "https://huggingface.co/tiiuae/Falcon-Perception"
 "Falcon Perception" = "https://github.com/tiiuae/Falcon-Perception"
 
@@ -24,4 +24,4 @@ Model = "https://huggingface.co/tiiuae/Falcon-Perception"
 PublisherId = "avirajbevli"
 DisplayName = "Falcon Perception (unofficial)"
 # Served from GitHub, so it shows on the registry only once the repository is public.
-Icon = "https://raw.githubusercontent.com/avirajBevli/comfyui-falcon-perception/main/assets/icon.png"
+Icon = "https://raw.githubusercontent.com/avirajBevli/comfyui-falcon-perception-unofficial/main/assets/icon.png"

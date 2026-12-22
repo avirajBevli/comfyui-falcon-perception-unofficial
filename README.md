@@ -55,8 +55,8 @@ comfy node install comfyui-falcon-perception-unofficial
 **Manual:**
 ```bash
 cd ComfyUI/custom_nodes
-git clone https://github.com/avirajBevli/comfyui-falcon-perception
-pip install -r comfyui-falcon-perception/requirements.txt
+git clone https://github.com/avirajBevli/comfyui-falcon-perception-unofficial
+pip install -r comfyui-falcon-perception-unofficial/requirements.txt
 ```
 
 The model weights (about 4 GB) download from Hugging Face on the first run. No Hugging Face account or token is needed.
@@ -76,7 +76,7 @@ To use a copy you already have, put it in `ComfyUI/models/falcon_perception/Falc
 
 ## Example workflows
 
-Two workflows ship in [`example_workflows/`](example_workflows). In ComfyUI, open them from **Templates**, under this pack's folder name (`comfyui-falcon-perception-unofficial` when installed from the registry, `comfyui-falcon-perception` for a git clone), or drag the JSON file onto the canvas. Both start from ComfyUI's bundled `example.png`.
+Two workflows ship in [`example_workflows/`](example_workflows). In ComfyUI, open them from **Templates**, under the `comfyui-falcon-perception-unofficial` section, or drag the JSON file onto the canvas. Both start from ComfyUI's bundled `example.png`.
 
 | Workflow | What it does | Extra models |
 |---|---|---|
