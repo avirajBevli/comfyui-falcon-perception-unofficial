@@ -1,5 +1,7 @@
 # Falcon Perception for ComfyUI
 
+> **Unofficial wrapper.** This node pack is a community project and is not maintained by TII. The official model is [tiiuae/Falcon-Perception](https://huggingface.co/tiiuae/Falcon-Perception) on Hugging Face.
+
 Segment every object that matches a text query, in one model, and feed the masks to inpainting, detailers or compositing.
 
 [Falcon Perception](https://huggingface.co/tiiuae/Falcon-Perception) is a 1B-parameter open-vocabulary detection and segmentation model from TII, released under Apache 2.0.
@@ -43,7 +45,12 @@ Image batches are supported: each image is segmented with the same query.
 
 ## Install
 
-**ComfyUI-Manager:** search for "Falcon Perception" (once published to the Comfy Registry).
+**ComfyUI-Manager:** search for "Falcon Perception (unofficial)" (once published to the Comfy Registry).
+
+**comfy-cli:**
+```bash
+comfy node install comfyui-falcon-perception-unofficial
+```
 
 **Manual:**
 ```bash
@@ -67,7 +74,7 @@ To use a copy you already have, put it in `ComfyUI/models/falcon_perception/Falc
 
 ## Example workflows
 
-Two workflows ship in [`example_workflows/`](example_workflows). In ComfyUI, open them from **Templates**, under the `comfyui-falcon-perception` section, or drag the JSON file onto the canvas. Both start from ComfyUI's bundled `example.png`.
+Two workflows ship in [`example_workflows/`](example_workflows). In ComfyUI, open them from **Templates**, under this pack's folder name (`comfyui-falcon-perception-unofficial` when installed from the registry, `comfyui-falcon-perception` for a git clone), or drag the JSON file onto the canvas. Both start from ComfyUI's bundled `example.png`.
 
 | Workflow | What it does | Extra models |
 |---|---|---|
