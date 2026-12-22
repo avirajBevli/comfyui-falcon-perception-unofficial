@@ -23,4 +23,5 @@ Model = "https://huggingface.co/tiiuae/Falcon-Perception"
 [tool.comfy]
 PublisherId = "avirajbevli"
 DisplayName = "Falcon Perception (unofficial)"
-Icon = ""
+# Served from GitHub, so it shows on the registry only once the repository is public.
+Icon = "https://raw.githubusercontent.com/avirajBevli/comfyui-falcon-perception/main/assets/icon.png"

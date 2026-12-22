@@ -60,7 +60,9 @@ pip install -r comfyui-falcon-perception/requirements.txt
 ```
 
 The model weights (about 4 GB) download from Hugging Face on the first run. No Hugging Face account or token is needed.
-To use a copy you already have, put it in `ComfyUI/models/falcon_perception/Falcon-Perception/` (or `Falcon-Perception-19-08-2026/` for the RL revision); `extra_model_paths.yaml` entries under `falcon_perception` are searched too.
+Each revision is pinned to a fixed commit of the Hugging Face repo (`REVISIONS` in `nodes.py`). The model runs its own Python code from that repo, so pinning keeps a later change on the Hub from reaching your machine until a new version of this pack pins it.
+
+To use a copy you already have, put it in `ComfyUI/models/falcon_perception/Falcon-Perception/` (or `Falcon-Perception-19-08-2026/` for the RL revision); `extra_model_paths.yaml` entries under `falcon_perception` are searched too. A copy you put there yourself is used as it is, without checking its commit.
 
 ## Requirements and limits
 

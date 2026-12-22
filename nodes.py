@@ -42,7 +42,13 @@ folder_paths.add_model_folder_path(MODEL_FOLDER, MODEL_DIR)
 REPO_ID = "tiiuae/Falcon-Perception"
 # "main" is the released model. "19-08-2026" is the GRPO post-trained revision
 # (better recall in crowded scenes, same architecture).
-REVISIONS = ["main", "19-08-2026"]
+# Each choice is pinned to a Hub commit: the model runs its own Python code
+# (trust_remote_code), so a later push to the Hub repo must not change what
+# runs on users' machines without a new release of this pack.
+REVISIONS = {
+    "main": "a3e21ada0abd533393776ffab8908a728f775509",
+    "19-08-2026": "54916b3dec58565fafc6d82eb3051fe7246ab666",
+}
 DTYPES = {"bfloat16": torch.bfloat16, "float32": torch.float32}
 FP_MODEL_TYPE = "FALCON_PERCEPTION_MODEL"
 # The model's context is 8192 tokens and generation reserves 2048 of them;
@@ -109,10 +115,11 @@ def _ensure_downloaded(repo_id: str, revision: str) -> str:
         return path
     from huggingface_hub import snapshot_download
 
-    log.info("Downloading %s@%s to %s", repo_id, revision, path)
+    commit = REVISIONS[revision]
+    log.info("Downloading %s@%s (commit %s) to %s", repo_id, revision, commit, path)
     snapshot_download(
         repo_id=repo_id,
-        revision=revision,
+        revision=commit,
         local_dir=path,
         allow_patterns=["*.json", "*.py", "*.safetensors", "*.txt", "*.model"],
     )
@@ -164,7 +171,7 @@ class FalconPerceptionLoader:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "revision": (REVISIONS, {
+                "revision": (list(REVISIONS), {
                     "default": "main",
                     "tooltip": "main = released model. 19-08-2026 = RL post-trained revision with better recall on crowded scenes.",
                 }),
